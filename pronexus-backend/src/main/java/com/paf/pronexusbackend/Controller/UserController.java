@@ -1,7 +1,7 @@
-package com.paf.pronexusbackend.controller;
+package com.paf.pronexusbackend.Controller;
 
 import com.paf.pronexusbackend.model.User;
-import com.paf.pronexusbackend.service.UserService;
+import com.paf.pronexusbackend.Service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +11,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/users")
+@CrossOrigin(origins = "*")
 public class UserController {
 
     private final UserService userService;

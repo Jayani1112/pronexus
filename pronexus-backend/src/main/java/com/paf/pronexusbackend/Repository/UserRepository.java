@@ -1,4 +1,4 @@
-package com.paf.pronexusbackend.repository;
+package com.paf.pronexusbackend.Repository;
 
 import com.paf.pronexusbackend.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;

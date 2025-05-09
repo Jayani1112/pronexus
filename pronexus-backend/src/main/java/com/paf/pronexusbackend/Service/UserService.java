@@ -1,7 +1,7 @@
-package com.paf.pronexusbackend.service;
+package com.paf.pronexusbackend.Service;
 
 import com.paf.pronexusbackend.model.User;
-import com.paf.pronexusbackend.repository.UserRepository;
+import com.paf.pronexusbackend.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

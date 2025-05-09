@@ -2,9 +2,7 @@ import React, { useState, useEffect } from "react";
 import Logo from "../../assets/logo.png"; // Adjust the path if needed
 import { useNavigate } from "react-router-dom"; // For navigation
 import { Link } from "react-router-dom";
-import { use } from "react";
 import axios from "axios";
-
 import CustomAlert from "../../components/CommonAlert/CommonAlert";
 
 const UserDetailProfile = () => {
@@ -13,7 +11,7 @@ const UserDetailProfile = () => {
 
   // If data is not available in localStorage, you can provide a fallback empty object
   const [userData, setUserData] = useState(
-    JSON.parse(userData_LocalStorage[0].userData)
+    JSON.parse(userData_LocalStorage[0].userData || '{"firstName":"","lastName":"","phoneNumber":"","address":"","email":""}')
   );
 
   const [showAlert, setShowAlert] = useState(false);
@@ -22,33 +20,34 @@ const UserDetailProfile = () => {
   const [buttonCount, setButtonCount] = useState(1);
   const [positiveButton, setPositiveButton] = useState(false);
   const [negartiveButton, setNegartiveButton] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [id, setId] = useState(userData_LocalStorage[0].id);
   const [username, setUsername] = useState(userData_LocalStorage[0].username);
   const [Password, setPassword] = useState(userData_LocalStorage[0].password);
-  const [firstName, setFirstName] = useState(userData.firstName);
-  const [lastName, setLastName] = useState(userData.lastName);
-  const [phoneNumber, setPhoneNumber] = useState(userData.phoneNumber);
-  const [address, setAddress] = useState(userData.address);
-  const [email, setEmail] = useState(userData.email);
+  const [firstName, setFirstName] = useState(userData.firstName || "");
+  const [lastName, setLastName] = useState(userData.lastName || "");
+  const [phoneNumber, setPhoneNumber] = useState(userData.phoneNumber || "");
+  const [address, setAddress] = useState(userData.address || "");
+  const [email, setEmail] = useState(userData.email || userData_LocalStorage[0].username || "");
+  const [headline, setHeadline] = useState(userData.headline || "Professional at Pronexus");
+  const [about, setAbout] = useState(userData.about || "");
 
   const navigate = useNavigate();
 
   // Update user data in the form fields
   const HandleSave = async () => {
     // Handle sign-up logic here
-    console.log("Sign-up button clicked");
+    console.log("Save button clicked");
     if (
       firstName === "" ||
       lastName === "" ||
-      address === "" ||
-      phoneNumber === "" ||
       email === ""
     ) {
-      console.log("Please fill in all the fields");
+      console.log("Please fill in all required fields");
 
       setAlertTopic("Error");
-      setAlertDescription("Please fill in all the fields");
+      setAlertDescription("Please fill in all required fields (First Name, Last Name, Email)");
       setShowAlert(true);
       setButtonCount(1);
       setNegartiveButton(true);
@@ -57,50 +56,57 @@ const UserDetailProfile = () => {
       return;
     }
 
-    const userData = {
+    setIsLoading(true);
+
+    const updatedUserData = {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       address: address,
       phoneNumber: phoneNumber,
       email: email,
+      headline: headline,
+      about: about,
+      provider: userData.provider || "local"
     };
 
     const payload = {
       id: id,
       username: username,
       password: Password,
-      userData: JSON.stringify(userData),
+      userData: JSON.stringify(updatedUserData),
     };
-    console.log("===================", payload);
+    console.log("Saving profile:", payload);
 
     try {
       const response = await axios.put(
         `http://localhost:8080/users/${id}`,
         payload
       );
-      console.log("Food added successfully:", response.status);
+      console.log("Profile updated successfully:", response.status);
+      setIsLoading(false);
 
       if (response.status === 200) {
+        // Update localStorage with new data
+        const updatedUserDetails = [{...userData_LocalStorage[0], userData: JSON.stringify(updatedUserData)}];
+        localStorage.setItem("userDetails", JSON.stringify(updatedUserDetails));
+        
         setAlertTopic("Success");
-        setAlertDescription("User details updated successfully");
+        setAlertDescription("Profile updated successfully");
         setButtonCount(1);
         setShowAlert(true);
         setPositiveButton(true);
         setNegartiveButton(false);
-
-        return;
       } else {
-        setAlertTopic("Success");
+        setAlertTopic("Error");
         setAlertDescription("Something went wrong, please try again");
         setButtonCount(1);
         setShowAlert(true);
         setPositiveButton(false);
         setNegartiveButton(true);
-        return;
       }
     } catch (error) {
-      console.error("Error adding food:", error);
-
+      console.error("Error updating profile:", error);
+      setIsLoading(false);
       setAlertTopic("Error");
       setAlertDescription("Server error. Please try again later.");
       setButtonCount(1);
@@ -110,19 +116,14 @@ const UserDetailProfile = () => {
     }
   };
 
-  // Handle form submission (Save user data)
-  const handleSave = () => {
-    console.log("User data saved", userData);
-
-    // Save the updated data back to localStorage
-    // localStorage.setItem("userDetails", JSON.stringify(userData));
-
-    // Optionally, redirect to another page after saving the data
-    // navigate("/anotherPage"); // Uncomment and replace with the desired route
+  const handleLogout = () => {
+    localStorage.removeItem("userDetails");
+    localStorage.removeItem("username");
+    navigate("/");
   };
 
   return (
-    <div className="w-screen h-screen flex flex-col m-0 p-0 bg-white">
+    <div className="min-h-screen bg-gray-100">
       {showAlert && (
         <CustomAlert
           alertvisible={showAlert}
@@ -135,116 +136,344 @@ const UserDetailProfile = () => {
           negartiveButton={negartiveButton}
         />
       )}
-      {/* Header */}
-      <div
-        className="flex flex-row w-full h-[80px] shadow-md pb-6 pt-6"
-        style={{ backgroundColor: "#205781" }}
-      >
-        <div className="flex flex-1 justify-center items-center">
-          <img src={Logo} alt="Logo" className="h-[60px]" />
+      
+      {/* LinkedIn-style Header */}
+      <header className="bg-white shadow-sm sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center">
+              <img src={Logo} alt="Pronexus Logo" className="h-10 w-auto" />
+              <h1 className="ml-4 text-xl font-semibold text-blue-700 hidden md:block">Pronexus</h1>
+              <div className="ml-10 hidden md:block">
+                <div className="flex items-baseline space-x-4">
+                  {/* <a href="#" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                  <a href="#" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">My Network</a>
+                  <a href="#" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">Jobs</a>
+                  <a href="#" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">Messaging</a>
+                  <a href="#" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">Notifications</a> */}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center">
+              <div className="ml-3 relative">
+                <div className="flex items-center">
+                  <button
+                    type="button"
+                    className="bg-gray-800 flex text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white"
+                  >
+                    <span className="sr-only">Open user menu</span>
+                    <div className="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">
+                      {firstName ? firstName.charAt(0) : username.charAt(0)}
+                    </div>
+                  </button>
+                  <button
+                    onClick={handleLogout}
+                    className="ml-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+                  >
+                    Log Out
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Profile Section */}
-      <div className="flex justify-center h-[100px] items-center pb-6 pt-6">
-        <h1 className="text-primary text-3xl font-bold text-center">
-          Your Profile
-        </h1>
-      </div>
+      <main className="py-10">
+        <div className="max-w-3xl mx-auto sm:px-6 lg:max-w-7xl lg:px-8 lg:grid lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-8 space-y-6">
+            {/* Profile Card */}
+            <div className="bg-white shadow rounded-lg overflow-hidden">
+              {/* Cover Image */}
+              <div className="h-32 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+              
+              {/* Profile Info */}
+              <div className="px-4 py-5 sm:px-6 -mt-16 flex">
+                <div className="h-24 w-24 rounded-full border-4 border-white bg-blue-600 flex items-center justify-center text-white text-4xl font-bold">
+                  {firstName ? firstName.charAt(0) : username.charAt(0)}
+                </div>
+                <div className="ml-6 mt-16">
+                  <h2 className="text-2xl font-bold text-gray-900">{firstName} {lastName}</h2>
+                  <p className="text-sm text-gray-500">{headline}</p>
+                  <p className="text-sm text-gray-500">{address}</p>
+                </div>
+              </div>
+              
+              {/* About Section */}
+              <div className="px-4 py-5 sm:px-6 border-t border-gray-200">
+                <h3 className="text-lg font-medium text-gray-900">About</h3>
+                <p className="mt-2 text-sm text-gray-500">
+                  {about || "Add a summary about yourself"}
+                </p>
+              </div>
+            </div>
 
-      {/* User Data Form */}
-      <div className="flex-1 flex justify-center items-center pt-6 pb-6">
-        <div className="w-full max-w-md mx-auto bg-secondary p-8 rounded-lg shadow-lg">
-          <h1 className="text-black text-3xl font-bold text-center mb-6">
-            Edit Your Profile
-          </h1>
+            {/* Edit Profile Form Card */}
+            <div className="bg-white shadow rounded-lg">
+              <div className="px-4 py-5 sm:px-6 border-b border-gray-200">
+                <h3 className="text-lg font-medium text-gray-900">Edit Profile</h3>
+                <p className="mt-1 text-sm text-gray-500">Update your personal information</p>
+              </div>
+              
+              <div className="px-4 py-5 sm:px-6 space-y-4">
+                <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                  {/* First Name */}
+                  <div className="sm:col-span-3">
+                    <label htmlFor="first-name" className="block text-sm font-medium text-gray-700">
+                      First name *
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        type="text"
+                        name="first-name"
+                        id="first-name"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        className="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                      />
+                    </div>
+                  </div>
 
-          {/* First Name Field */}
-          <input
-            type="text"
-            name="firstName"
-            value={firstName}
-            onChange={(e) => {
-              console.log(e.target.value);
-              setFirstName(e.target.value);
-            }}
-            placeholder="First Name"
-            className="w-full p-3 mb-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+                  {/* Last Name */}
+                  <div className="sm:col-span-3">
+                    <label htmlFor="last-name" className="block text-sm font-medium text-gray-700">
+                      Last name *
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        type="text"
+                        name="last-name"
+                        id="last-name"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        className="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                      />
+                    </div>
+                  </div>
 
-          {/* Last Name Field */}
-          <input
-            type="text"
-            name="lastName"
-            value={lastName}
-            onChange={(e) => {
-              console.log(e.target.value);
-              setLastName(e.target.value);
-            }}
-            placeholder="Last Name"
-            className="w-full p-3 mb-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+                  {/* Headline */}
+                  <div className="sm:col-span-6">
+                    <label htmlFor="headline" className="block text-sm font-medium text-gray-700">
+                      Headline
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        type="text"
+                        name="headline"
+                        id="headline"
+                        value={headline}
+                        onChange={(e) => setHeadline(e.target.value)}
+                        className="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                        placeholder="e.g. Software Engineer at Pronexus"
+                      />
+                    </div>
+                  </div>
 
-          {/* Email Field */}
-          <input
-            type="email"
-            name="email"
-            value={email}
-            onChange={(e) => {
-              console.log(e.target.value);
-              setEmail(e.target.value);
-            }}
-            placeholder="Email"
-            className="w-full p-3 mb-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+                  {/* Email */}
+                  <div className="sm:col-span-6">
+                    <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                      Email address *
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        type="email"
+                        name="email"
+                        id="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                      />
+                    </div>
+                  </div>
 
-          {/* Phone Number Field */}
-          <input
-            type="text"
-            name="phoneNumber"
-            value={phoneNumber}
-            onChange={(e) => {
-              console.log(e.target.value);
-              setPhoneNumber(e.target.value);
-            }}
-            maxLength={10}
-            placeholder="Phone Number"
-            className="w-full p-3 mb-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+                  {/* Phone Number */}
+                  <div className="sm:col-span-3">
+                    <label htmlFor="phone-number" className="block text-sm font-medium text-gray-700">
+                      Phone number
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        type="text"
+                        name="phone-number"
+                        id="phone-number"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value)}
+                        className="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                      />
+                    </div>
+                  </div>
 
-          {/* Address Field */}
-          <input
-            type="text"
-            name="address"
-            value={address}
-            onChange={(e) => {
-              console.log(e.target.value);
-              setAddress(e.target.value);
-            }}
-            placeholder="Address"
-            className="w-full p-3 mb-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+                  {/* Address */}
+                  <div className="sm:col-span-3">
+                    <label htmlFor="address" className="block text-sm font-medium text-gray-700">
+                      Location
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        type="text"
+                        name="address"
+                        id="address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        className="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                        placeholder="e.g. New York, NY"
+                      />
+                    </div>
+                  </div>
 
-          {/* Save Button */}
-          <button
-            onClick={HandleSave}
-            className="w-full py-3 mb-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none"
-          >
-            Save Changes
-          </button>
+                  {/* About */}
+                  <div className="sm:col-span-6">
+                    <label htmlFor="about" className="block text-sm font-medium text-gray-700">
+                      About
+                    </label>
+                    <div className="mt-1">
+                      <textarea
+                        id="about"
+                        name="about"
+                        rows={4}
+                        value={about}
+                        onChange={(e) => setAbout(e.target.value)}
+                        className="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                        placeholder="Tell us about yourself"
+                      />
+                    </div>
+                    <p className="mt-2 text-sm text-gray-500">Brief description for your profile.</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="px-4 py-3 bg-gray-50 text-right sm:px-6">
+                <button
+                  onClick={HandleSave}
+                  disabled={isLoading}
+                  className={`inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white ${
+                    isLoading ? 'bg-blue-400' : 'bg-blue-600 hover:bg-blue-700'
+                  } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500`}
+                >
+                  {isLoading ? (
+                    <>
+                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Saving...
+                    </>
+                  ) : (
+                    'Save Changes'
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
 
-          {/* Go to Login Link */}
-          <p className="text-center text-sm text-gray-600">
-            Want to log out?{" "}
-            <Link
-              to="/"
-              className="text-blue-600 cursor-pointer hover:underline"
-            >
-              Log Out
-            </Link>
-          </p>
+          {/* Right Sidebar */}
+          <div className="hidden lg:block lg:col-span-4">
+            <div className="sticky top-20">
+              <div className="bg-white shadow rounded-lg mb-6">
+                <div className="px-4 py-5 sm:px-6 border-b border-gray-200">
+                  <h3 className="text-lg font-medium text-gray-900">People you may know</h3>
+                </div>
+                <div className="px-4 py-5 sm:px-6 space-y-4">
+                  {/* Person 1 */}
+                  <div className="flex items-center space-x-3">
+                    <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold">
+                      S
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        Sarah Johnson
+                      </p>
+                      <p className="text-sm text-gray-500 truncate">
+                        Product Manager at TechCorp
+                      </p>
+                    </div>
+                    <button className="inline-flex items-center px-2.5 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                      Connect
+                    </button>
+                  </div>
+
+                  {/* Person 2 */}
+                  <div className="flex items-center space-x-3">
+                    <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold">
+                      M
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        Michael Chen
+                      </p>
+                      <p className="text-sm text-gray-500 truncate">
+                        Software Engineer at DevHub
+                      </p>
+                    </div>
+                    <button className="inline-flex items-center px-2.5 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                      Connect
+                    </button>
+                  </div>
+
+                  {/* Person 3 */}
+                  <div className="flex items-center space-x-3">
+                    <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold">
+                      A
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        Aisha Patel
+                      </p>
+                      <p className="text-sm text-gray-500 truncate">
+                        Marketing Director at CreativeWorks
+                      </p>
+                    </div>
+                    <button className="inline-flex items-center px-2.5 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                      Connect
+                    </button>
+                  </div>
+                </div>
+                <div className="px-4 py-3 sm:px-6 border-t border-gray-200">
+                  <a href="#" className="text-sm font-medium text-blue-600 hover:text-blue-500">
+                    Show more
+                  </a>
+                </div>
+              </div>
+
+              <div className="bg-white shadow rounded-lg">
+                <div className="px-4 py-5 sm:px-6 border-b border-gray-200">
+                  <h3 className="text-lg font-medium text-gray-900">Your network</h3>
+                </div>
+                <div className="px-4 py-5 sm:px-6">
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">Connections</p>
+                      <p className="text-2xl font-bold text-gray-900">0</p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">Invitations</p>
+                      <p className="text-2xl font-bold text-gray-900">0</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-white">
+        <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center">
+          <div className="flex items-center mb-4 sm:mb-0">
+            <img src={Logo} alt="Pronexus Logo" className="h-8 w-auto" />
+            <span className="ml-2 text-sm text-gray-500">© 2024 Pronexus</span>
+          </div>
+          <div className="flex flex-wrap justify-center space-x-6">
+            {/* <a href="#" className="text-sm text-gray-500 hover:text-gray-900 mb-2 sm:mb-0">About</a>
+            <a href="#" className="text-sm text-gray-500 hover:text-gray-900 mb-2 sm:mb-0">Accessibility</a>
+            <a href="#" className="text-sm text-gray-500 hover:text-gray-900 mb-2 sm:mb-0">User Agreement</a>
+            <a href="#" className="text-sm text-gray-500 hover:text-gray-900 mb-2 sm:mb-0">Privacy Policy</a>
+            <a href="#" className="text-sm text-gray-500 hover:text-gray-900 mb-2 sm:mb-0">Cookie Policy</a>
+            <a href="#" className="text-sm text-gray-500 hover:text-gray-900 mb-2 sm:mb-0">Copyright Policy</a> */}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
