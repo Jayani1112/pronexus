@@ -75,7 +75,7 @@ const LoginPage = () => {
       localStorage.setItem("username", username);
       localStorage.setItem("userDetails", JSON.stringify(check_user));
       setIsLoading(false);
-      navigate("/UserDetailProfile");
+      navigate("/home");
     } else {
       console.log("user invalid");
       setIsLoading(false);
@@ -120,7 +120,7 @@ const LoginPage = () => {
         localStorage.setItem("username", response.data.username);
         localStorage.setItem("userDetails", JSON.stringify([response.data]));
         setIsLoading(false);
-        navigate("/UserDetailProfile");
+        navigate("/home");
       }
     } catch (error) {
       console.log("Google auth error:", error);

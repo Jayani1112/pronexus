@@ -32,8 +32,68 @@ const UserDetailProfile = () => {
   const [email, setEmail] = useState(userData.email || userData_LocalStorage[0].username || "");
   const [headline, setHeadline] = useState(userData.headline || "Professional at Pronexus");
   const [about, setAbout] = useState(userData.about || "");
+  const [profilePicture, setProfilePicture] = useState(userData.profilePicture || null);
+  const [coverPhoto, setCoverPhoto] = useState(userData.coverPhoto || null);
+  const [profileImageFile, setProfileImageFile] = useState(null);
+  const [coverImageFile, setCoverImageFile] = useState(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const navigate = useNavigate();
+
+  // File upload handlers
+  const handleProfilePictureChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setProfileImageFile(file);
+      // Create a preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfilePicture(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleCoverPhotoChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setCoverImageFile(file);
+      // Create a preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCoverPhoto(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const uploadFile = async (file, type) => {
+    if (!file) return null;
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('type', type);
+    
+    try {
+      const response = await axios.post(
+        'http://localhost:8080/files/upload',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          },
+          onUploadProgress: (progressEvent) => {
+            const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            setUploadProgress(percentCompleted);
+          }
+        }
+      );
+      return response.data.fileDownloadUri;
+    } catch (error) {
+      console.error(`Error uploading ${type}:`, error);
+      return null;
+    }
+  };
 
   // Update user data in the form fields
   const HandleSave = async () => {
@@ -57,27 +117,47 @@ const UserDetailProfile = () => {
     }
 
     setIsLoading(true);
-
-    const updatedUserData = {
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      address: address,
-      phoneNumber: phoneNumber,
-      email: email,
-      headline: headline,
-      about: about,
-      provider: userData.provider || "local"
-    };
-
-    const payload = {
-      id: id,
-      username: username,
-      password: Password,
-      userData: JSON.stringify(updatedUserData),
-    };
-    console.log("Saving profile:", payload);
-
+    
     try {
+      // Upload profile picture if changed
+      let profilePictureUrl = userData.profilePicture;
+      if (profileImageFile) {
+        const uploadResult = await uploadFile(profileImageFile, 'profile');
+        if (uploadResult) {
+          profilePictureUrl = uploadResult;
+        }
+      }
+      
+      // Upload cover photo if changed
+      let coverPhotoUrl = userData.coverPhoto;
+      if (coverImageFile) {
+        const uploadResult = await uploadFile(coverImageFile, 'cover');
+        if (uploadResult) {
+          coverPhotoUrl = uploadResult;
+        }
+      }
+
+      const updatedUserData = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        address: address,
+        phoneNumber: phoneNumber,
+        email: email,
+        headline: headline,
+        about: about,
+        profilePicture: profilePictureUrl,
+        coverPhoto: coverPhotoUrl,
+        provider: userData.provider || "local"
+      };
+
+      const payload = {
+        id: id,
+        username: username,
+        password: Password,
+        userData: JSON.stringify(updatedUserData),
+      };
+      console.log("Saving profile:", payload);
+
       const response = await axios.put(
         `http://localhost:8080/users/${id}`,
         payload
@@ -185,12 +265,39 @@ const UserDetailProfile = () => {
             {/* Profile Card */}
             <div className="bg-white shadow rounded-lg overflow-hidden">
               {/* Cover Image */}
-              <div className="h-32 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+              <div className="relative">
+                <div className="h-32 bg-cover bg-center bg-gradient-to-r from-blue-500 to-purple-600" 
+                     style={coverPhoto ? { backgroundImage: `url(${coverPhoto})` } : {}}>
+                  <label className="absolute bottom-2 right-2 bg-white p-1 rounded-full cursor-pointer hover:bg-gray-100" title="Change cover photo">
+                    <input type="file" accept="image/*" onChange={handleCoverPhotoChange} className="hidden" />
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </label>
+                </div>
+              </div>
               
               {/* Profile Info */}
               <div className="px-4 py-5 sm:px-6 -mt-16 flex">
-                <div className="h-24 w-24 rounded-full border-4 border-white bg-blue-600 flex items-center justify-center text-white text-4xl font-bold">
-                  {firstName ? firstName.charAt(0) : username.charAt(0)}
+                <div className="relative">
+                  {profilePicture ? (
+                    <img 
+                      src={profilePicture} 
+                      alt={`${firstName} ${lastName}`} 
+                      className="h-24 w-24 rounded-full border-4 border-white object-cover" 
+                    />
+                  ) : (
+                    <div className="h-24 w-24 rounded-full border-4 border-white bg-blue-600 flex items-center justify-center text-white text-4xl font-bold">
+                      {firstName ? firstName.charAt(0) : username.charAt(0)}
+                    </div>
+                  )}
+                  <label className="absolute bottom-0 right-0 bg-white p-1 rounded-full cursor-pointer hover:bg-gray-100" title="Change profile picture">
+                    <input type="file" accept="image/*" onChange={handleProfilePictureChange} className="hidden" />
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </label>
                 </div>
                 <div className="ml-6 mt-16">
                   <h2 className="text-2xl font-bold text-gray-900">{firstName} {lastName}</h2>
@@ -343,6 +450,17 @@ const UserDetailProfile = () => {
               </div>
               
               <div className="px-4 py-3 bg-gray-50 text-right sm:px-6">
+                {uploadProgress > 0 && uploadProgress < 100 && (
+                  <div className="mb-4">
+                    <div className="text-sm text-gray-600 mb-1">Uploading files: {uploadProgress}%</div>
+                    <div className="w-full bg-gray-200 rounded-full h-2.5">
+                      <div 
+                        className="bg-blue-600 h-2.5 rounded-full" 
+                        style={{ width: `${uploadProgress}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
                 <button
                   onClick={HandleSave}
                   disabled={isLoading}
