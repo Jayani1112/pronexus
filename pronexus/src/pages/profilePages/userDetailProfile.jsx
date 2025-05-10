@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom"; // For navigation
 import { Link } from "react-router-dom";
 import axios from "axios";
 import CustomAlert from "../../components/CommonAlert/CommonAlert";
+import { FaEdit, FaTrash, FaTimes } from 'react-icons/fa';
 
 const UserDetailProfile = () => {
   // Parse the user data from localStorage
@@ -37,6 +38,12 @@ const UserDetailProfile = () => {
   const [profileImageFile, setProfileImageFile] = useState(null);
   const [coverImageFile, setCoverImageFile] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [editingPost, setEditingPost] = useState(null);
+  const [editContent, setEditContent] = useState('');
 
   const navigate = useNavigate();
 
@@ -201,6 +208,69 @@ const UserDetailProfile = () => {
     localStorage.removeItem("username");
     navigate("/");
   };
+
+  useEffect(() => {
+    fetchUserPosts();
+  }, [id]);
+
+  const fetchUserPosts = async () => {
+    try {
+      const response = await axios.get(`http://localhost:8080/posts/user/${id}`);
+      setPosts(response.data);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching user posts:', error);
+      setError('Failed to load posts');
+      setLoading(false);
+    }
+  };
+
+  const handleDeletePost = async (postId) => {
+    if (window.confirm('Are you sure you want to delete this post?')) {
+      try {
+        await axios.delete(`http://localhost:8080/posts/${postId}`);
+        setPosts(posts.filter(post => post.id !== postId));
+      } catch (error) {
+        console.error('Error deleting post:', error);
+      }
+    }
+  };
+
+  const handleEditPost = async (postId) => {
+    try {
+      await axios.put(`http://localhost:8080/posts/${postId}`, {
+        content: editContent
+      });
+      setPosts(posts.map(post => 
+        post.id === postId ? { ...post, content: editContent } : post
+      ));
+      setEditingPost(null);
+      setEditContent('');
+    } catch (error) {
+      console.error('Error updating post:', error);
+    }
+  };
+
+  const startEditing = (post) => {
+    setEditingPost(post.id);
+    setEditContent(post.content);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center text-red-500 p-4">
+        {error}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -481,6 +551,82 @@ const UserDetailProfile = () => {
                   )}
                 </button>
               </div>
+            </div>
+
+            {/* User's Posts */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">Posts</h2>
+              {posts.map(post => (
+                <div key={post.id} className="bg-white rounded-lg shadow-md p-4">
+                  {editingPost === post.id ? (
+                    <div className="space-y-4">
+                      <textarea
+                        value={editContent}
+                        onChange={(e) => setEditContent(e.target.value)}
+                        className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        rows="3"
+                      />
+                      <div className="flex justify-end space-x-2">
+                        <button
+                          onClick={() => {
+                            setEditingPost(null);
+                            setEditContent('');
+                          }}
+                          className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={() => handleEditPost(post.id)}
+                          className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex justify-between items-start mb-4">
+                        <p className="text-gray-800">{post.content}</p>
+                        <div className="flex space-x-2">
+                          <button
+                            onClick={() => startEditing(post)}
+                            className="p-2 text-gray-500 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-colors"
+                          >
+                            <FaEdit />
+                          </button>
+                          <button
+                            onClick={() => handleDeletePost(post.id)}
+                            className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+                          >
+                            <FaTrash />
+                          </button>
+                        </div>
+                      </div>
+                      {post.mediaUrl && (
+                        <div className="mt-4">
+                          {post.mediaType === 'IMAGE' ? (
+                            <img
+                              src={`http://localhost:8080/files/download/${post.mediaUrl}`}
+                              alt="Post media"
+                              className="max-w-full rounded-lg"
+                            />
+                          ) : (
+                            <video
+                              src={`http://localhost:8080/files/download/${post.mediaUrl}`}
+                              controls
+                              className="max-w-full rounded-lg"
+                            />
+                          )}
+                        </div>
+                      )}
+                      <p className="text-sm text-gray-500 mt-2">
+                        {new Date(post.createdAt).toLocaleString()}
+                      </p>
+                    </>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
 

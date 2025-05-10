@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Logo from "../../assets/logo.png";
+import Feed from "../../components/Feed";
 
 const HomePage = () => {
   const userData_LocalStorage = JSON.parse(localStorage.getItem("userDetails"));
@@ -156,13 +157,10 @@ const HomePage = () => {
         </div>
       </header>
 
-      {/* Main Content Area - Left Empty for Your Team */}
+      {/* Main Content Area with Feed */}
       <main className="flex-grow py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center py-16">
-            <h2 className="text-xl font-semibold text-gray-500">Content area reserved for team development</h2>
-            <p className="mt-2 text-sm text-gray-500">This section will be developed by other team members</p>
-          </div>
+          <Feed currentUserId={userData_LocalStorage[0].id} />
         </div>
       </main>
 

@@ -1,8 +1,9 @@
-import React from 'react';
-import { BrowserRouter as Router } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import Navbar from './components/navbar/Navbar';
 import AppRoutes from './routes/AppRoutes';
+import Feed from './components/Feed';
 
 const App = () => {
   // Already configured with correct Client ID
@@ -10,14 +11,26 @@ const App = () => {
   
   console.log("Initializing Google OAuth with client ID:", googleClientId);
   
-  // Check if user is logged in
-  const isLoggedIn = localStorage.getItem('userDetails') !== null;
+  const [currentUser, setCurrentUser] = useState(null);
+  
+  useEffect(() => {
+    const userDetails = localStorage.getItem('userDetails');
+    if (userDetails) {
+      setCurrentUser(JSON.parse(userDetails));
+    }
+  }, []);
   
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
       <Router>
         <div className="min-h-screen flex flex-col">
           <AppRoutes />
+          <Routes>
+            <Route 
+              path="/feed" 
+              element={<Feed currentUserId={currentUser?.id} />} 
+            />
+          </Routes>
         </div>
       </Router>
     </GoogleOAuthProvider>
