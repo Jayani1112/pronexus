@@ -51,7 +51,7 @@ const Navbar = ({ isLoggedIn = false }) => {
                 <Link to="/network" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">
                   My Network
                 </Link>
-                <Link to="/jobs" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">
+                <Link to="/jobss" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">
                   Jobs
                 </Link>
                 <Link to="/messaging" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">

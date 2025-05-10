@@ -57,7 +57,7 @@ const HomePage = () => {
                 <div className="flex items-baseline space-x-4">
                   <Link to="/home" className="border-b-2 border-blue-600 text-gray-900 px-3 py-2 text-sm font-medium">Home</Link>
                   <Link to="/network" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">My Network</Link>
-                  <Link to="/jobs" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Jobs</Link>
+                  <Link to="/groups" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Groups</Link>
                   <Link to="/messaging" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Messaging</Link>
                   <Link to="/notifications" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Notifications</Link>
                 </div>
