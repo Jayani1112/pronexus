@@ -5,6 +5,7 @@ import SignUpPage from '../pages/userLogin/signUpPage/signUpPage';
 import UserDetailProfile from '../pages/profilePages/userDetailProfile';
 import UserProfile from '../pages/profilePages/userProfile';
 import HomePage from '../pages/homePage/HomePage';
+import NetworkPage from '../pages/NetworkPage';
 
 // Protected route component
 const ProtectedRoute = ({ children }) => {
@@ -39,6 +40,12 @@ const AppRoutes = () => {
       <Route path="/userProfile" element={
         <ProtectedRoute>
           <UserProfile />
+        </ProtectedRoute>
+      } />
+
+      <Route path="/network" element={
+        <ProtectedRoute>
+          <NetworkPage />
         </ProtectedRoute>
       } />
       

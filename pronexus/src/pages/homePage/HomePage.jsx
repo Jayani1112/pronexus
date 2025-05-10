@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import Logo from "../../assets/logo.png";
 import Feed from "../../components/Feed";
 
@@ -55,11 +55,11 @@ const HomePage = () => {
               {/* Navigation Links */}
               <div className="ml-10 hidden md:block">
                 <div className="flex items-baseline space-x-4">
-                  <a href="#" className="border-b-2 border-blue-600 text-gray-900 px-3 py-2 text-sm font-medium">Home</a>
-                  <a href="#" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">My Network</a>
-                  <a href="#" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Jobs</a>
-                  <a href="#" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Messaging</a>
-                  <a href="#" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Notifications</a>
+                  <Link to="/home" className="border-b-2 border-blue-600 text-gray-900 px-3 py-2 text-sm font-medium">Home</Link>
+                  <Link to="/network" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">My Network</Link>
+                  <Link to="/jobs" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Jobs</Link>
+                  <Link to="/messaging" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Messaging</Link>
+                  <Link to="/notifications" className="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium">Notifications</Link>
                 </div>
               </div>
             </div>
@@ -133,18 +133,17 @@ const HomePage = () => {
                     </div>
                     <div className="py-1 border-b">
                       <p className="px-4 py-2 text-sm font-semibold text-gray-700">Account</p>
-                      <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">Settings & Privacy</a>
-                      <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">Help</a>
-                      <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">Language</a>
+                      <Link to="/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings & Privacy</Link>
+                      <Link to="/help" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Help</Link>
+                      <Link to="/language" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Language</Link>
                     </div>
                     <div className="py-1">
                       <p className="px-4 py-2 text-sm font-semibold text-gray-700">Manage</p>
-                      <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">Posts & Activity</a>
-                      <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">Job Posting Account</a>
+                      <Link to="/posts" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Posts & Activity</Link>
+                      <Link to="/job-posting" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Job Posting Account</Link>
                       <button 
                         onClick={handleLogout}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" 
-                        role="menuitem"
                       >
                         Sign Out
                       </button>

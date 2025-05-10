@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FaHeart, FaRegHeart, FaComment, FaUser, FaTrash, FaEllipsisH } from 'react-icons/fa';
+import ConnectionButton from './ConnectionButton';
 
 const Post = ({ post, currentUserId, onDelete }) => {
     const [likes, setLikes] = useState(0);
@@ -124,27 +125,35 @@ const Post = ({ post, currentUserId, onDelete }) => {
                         <p className="text-gray-500 text-sm">{new Date(post.createdAt).toLocaleString()}</p>
                     </div>
                 </div>
-                {post.user.id === currentUserId && (
-                    <div className="relative">
-                        <button
-                            onClick={() => setShowOptions(!showOptions)}
-                            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                        >
-                            <FaEllipsisH className="text-gray-500" />
-                        </button>
-                        {showOptions && (
-                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-10">
-                                <button
-                                    onClick={handleDeletePost}
-                                    className="w-full px-4 py-2 text-left text-red-500 hover:bg-gray-100 flex items-center space-x-2"
-                                >
-                                    <FaTrash />
-                                    <span>Delete Post</span>
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                )}
+                <div className="flex items-center space-x-2">
+                    {post.user.id !== currentUserId && (
+                        <ConnectionButton
+                            currentUserId={currentUserId}
+                            targetUserId={post.user.id}
+                        />
+                    )}
+                    {post.user.id === currentUserId && (
+                        <div className="relative">
+                            <button
+                                onClick={() => setShowOptions(!showOptions)}
+                                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                            >
+                                <FaEllipsisH className="text-gray-500" />
+                            </button>
+                            {showOptions && (
+                                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-10">
+                                    <button
+                                        onClick={handleDeletePost}
+                                        className="w-full px-4 py-2 text-left text-red-500 hover:bg-gray-100 flex items-center space-x-2"
+                                    >
+                                        <FaTrash />
+                                        <span>Delete Post</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
 
             {post.content && <p className="mb-4 text-gray-800">{post.content}</p>}

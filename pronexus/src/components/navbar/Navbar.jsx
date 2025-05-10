@@ -37,7 +37,7 @@ const Navbar = ({ isLoggedIn = false }) => {
           {/* Logo and desktop navigation */}
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <Link to={isLoggedIn ? '/UserDetailProfile' : '/'}>
+              <Link to={isLoggedIn ? '/profile' : '/'}>
                 <img src={Logo} alt="Pronexus Logo" className="h-10 w-auto" />
               </Link>
             </div>
@@ -85,7 +85,7 @@ const Navbar = ({ isLoggedIn = false }) => {
                   <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5">
                     <div className="py-1">
                       <Link
-                        to="/UserDetailProfile"
+                        to="/profile"
                         className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >
                         Your Profile
